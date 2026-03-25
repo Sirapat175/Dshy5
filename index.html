@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editable Maintenance Dashboard with Color Customization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* Left Panel - Edit Tasks */
+        .edit-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Right Panel - Schedule View */
+        .schedule-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.1em;
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        /* Task Group */
+        .task-group {
+            margin-bottom: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            background: #fafafa;
+        }
+
+        .group-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .task-item:hover {
+            background: #f9f9ff;
+            border-color: #667eea;
+        }
+
+        .task-item.active {
+            background: #fffacd;
+            border-color: #f59e0b;
+        }
+
+        .task-header {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .task-id {
+            background: #667eea;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8em;
+        }
+
+        /* Edit Form */
+        .edit-form {
+            background: #f0f7ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .edit-form.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .resource-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .resource-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .resource-input label {
+            font-size: 0.8em;
+            margin-bottom: 3px;
+        }
+
+        .resource-input input {
+            width: 100%;
+            padding: 6px;
+            font-size: 0.85em;
+        }
+
+        .color-picker-group {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .color-picker-group label {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .color-picker-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .color-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-input input[type="color"] {
+            width: 40px;
+            height:35px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .color-input input[type="text"] {
+            flex: 1;
+            padding: 6px;
+            font-size: 0.85em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 0.9em;
+        }
+
+        .btn-save {
+            background: #10B981;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-save:hover {
+            background: #059669;
+        }
+
+        .btn-cancel {
+            background: #ddd;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-cancel:hover {
+            background: #ccc;
+        }
+
+        .btn-delete {
+            background: #EF4444;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #DC2626;
+        }
+
+        /* Schedule Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85em;
+            border: 2px solid #333;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        th {
+            padding: 10px 6px;
+            text-align: center;
+            font-weight: 700;
+            border: 1px solid #555;
+            white-space: nowrap;
+            font-size: 0.85em;
+        }
+
+        td {
+            padding: 8px 6px;
+            border: 1px solid #ddd;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        td:hover {
+            opacity: 0.8;
+        }
+
+        tbody tr:nth-child(odd) {
+            background: #f9f9f9;
+        }
+
+        .task-name {
+            text-align: left;
+            font-weight: 600;
+            color: #1F2937;
+            padding: 8px;
+        }
+
+        .high-load {
+            font-weight: 700;
+        }
+
+        .total-row {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .time-badge {
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .duration-badge {
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: #DCFCE7;
+            color: #166534;
+            border-left: 4px solid #10B981;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .team-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: white;
+            font-size: 0.75em;
+        }
+
+        .team-turbine { background: #3B82F6; }
+        .team-gear { background: #10B981; }
+        .team-oil { background: #F59E0B; }
+
+        .controls {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: #3B82F6;
+            color: white;
+            padding: 10px 15px;
+        }
+
+        .btn-export:hover {
+            background: #2563EB;
+        }
+
+        /* Color Picker Modal */
+        .color-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-modal.active {
+            display: flex;
+        }
+
+        .color-modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .color-modal-content h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .color-modal-body {
+            margin-bottom: 20px;
+        }
+
+        .color-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .color-sample {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            border: 2px solid #ddd;
+        }
+
+        .color-input-large {
+            flex: 1;
+        }
+
+        .color-input-large input[type="color"] {
+            width: 100%;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .color-modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-modal-buttons button {
+            flex: 1;
+            padding: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Left Panel: Edit Tasks -->
+        <div class="edit-panel">
+            <h1>✏️ Edit Tasks & Colors [1]</h1>
+            <div id="messageBox"></div>
+
+            <div class="controls">
+                <button class="btn-export" onclick="addNewTask()">➕ Add New Task</button>
+                <button class="btn-export" onclick="saveAllToStorage()">💾 Save All</button>
+                <button class="btn-export" onclick="exportToCSV()">📥 Export CSV</button>
+            </div>
+
+            <div id="taskGroups"></div>
+        </div>
+
+        <!-- Right Panel: Schedule View -->
+        <div class="schedule-panel">
+            <h1>📅 Complete Schedule View [1]</h1>
+            <div class="table-wrapper">
+                <table id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Task Name</th>
+                            <th>Team</th>
+                            <th>Duration</th>
+                            <th>Start Date</th>
+                            <th>Time</th>
+                            <th>Eng</th>
+                            <th>Turb L</th>
+                            <th>Turb S</th>
+                            <th>Gear L</th>
+                            <th>Gear S</th>
+                            <th>Oil L</th>
+                            <th>Oil S</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Color Picker Modal -->
+    <div class="color-modal" id="colorModal">
+        <div class="color-modal-content">
+            <h3>🎨 Pick Color for Cell</h3>
+            <div class="color-modal-body">
+                <div class="color-option">
+                    <div class="color-sample" id="colorSample"></div>
+                    <div class="color-input-large">
+                        <input type="color" id="colorPicker" onchange="updateColorSample()">
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label style="font-weight: 600; margin-bottom: 5px; display: block;">Hex Code</label>
+                    <input type="text" id="hexInput" readonly style="width: 100%; padding: 8px; background: #f0f0f0;">
+                </div>
+            </div>
+            <div class="color-modal-buttons">
+                <button class="btn-save" onclick="applyColor()">✅ Apply</button>
+                <button class="btn-cancel" onclick="closeColorModal()">❌ Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Task Data from Maintenance Schedule [1]
+        let tasks = [
+            // Turbine Section
+            { id: 1, name: 'Travelling', team: 'turbine', duration: '1 day', startDate: '4-Aug', startTime: '', endTime: '', eng: 0, turbL: 1, turbS: 4, gearL: 0, gearS: 0, oilL: 0, oilS: 0, rowColor: '#ffffff', cellColors: {} },
+            { id: 2, name: 'Remove Coupling & Alignment record', team: 'turbine', duration: '4 hrs', startDate: '5-Aug', startTime: '8:00', endTime: '12:00', eng: 1, turbL: 1, turbS: 4, gearL: 0, gearS: 0, oilL: 0, oilS: 0, rowColor: '#ffffff', cellColors: {} },
+            { id: 3, name: 'Remove Lagging and Insulation', team: 'turbine', duration: '8 hrs', startDate: '5-Aug', startTime: '13:00', endTime: '21:00', eng: 1, turbL: 1, turbS: 4, gearL: 0, gearS: 0, oilL: 0, oilS: 0, rowColor: '#ffffff', cellColors: {} },
+            { id: 4, name: 'Disassembly Bearing#1 & Thrust Bearing', team: 'turbine', duration: '8 hrs', startDate: '6-Aug', startTime: '8:00', endTime: '16:00', eng: 1, turbL: 1, turbS: 4, gearL: 1, gearS: 4, oilL: 1, oilS: 3, rowColor: '#FFCDD2', cellColors: {} },
+            { id: 5, name: 'Disassembly Bearing#2', team: 'turbine', duration: '8 hrs', startDate: '7-Aug', startTime: '8:00', endTime: '16:00', eng: 1, turbL: 1, turbS: 4, gearL: 1, gearS: 4, oilL: 1, oilS: 3, rowColor: '#FFCDD2', cellColors: {} },
+            { id: 6, name: 'Check Thrust Clearance & Bearing temp.', team: 'turbine', duration: '8 hrs', startDate: '8-Aug', startTime: '8:00', endTime: '16:00', eng: 1, turbL: 1, turbS: 4, gearL: 1, gearS: 4, oilL: 1, oilS: 3, rowColor: '#FFCDD2', cellColors: {} },
+            { id: 7, name: 'Clean oil strainer', team: 'turbine', duration: '4 hrs', startDate: '9-Aug', startTime: '8:00', endTime: '12:00', eng: 1, turbL: 1, turbS: 4, gearL: 1, gearS: 4, oilL: 1, oilS: 3, rowColor: '#FFCDD2', cellColors: {} },
+            { id: 8, name: 'Turbine & Gear Alignment', team: 'turbine', duration: '8 hrs', startDate: '10-Aug', startTime: '8:00', endTime: '16:00', eng: 1, turbL: 1, turbS: 4, gearL: 1, gearS: 4, oilL: 1, oilS: 3, rowColor: '#FFCDD2', cellColors: {} },
+
+            // Gear Section
+            { id: 20, name: 'Remove all instrument on gear cover', team: 'gear', duration: '2 hrs', startDate: '6-Aug', startTime: '8:00', endTime: '10:00', eng: 0, turbL: 0, turbS: 0, gearL: 1, gearS: 4, oilL: 0, oilS: 0, rowColor: '#ffffff', cellColors: {} },
+            { id: 21, name: 'Remove gear cover', team: 'gear', duration: '2 hrs', startDate: '6-Aug', startTime: '10:00', endTime: '12:00', eng: 0, turbL: 0, turbS: 0, gearL: 1, gearS: 4, oilL: 0, oilS: 0, rowColor: '#ffffff', cellColors: {} },
+
+            // Oil Section
+            { id: 44, name: 'Oil cooler - Open cover', team: 'oil', duration: '4 hrs', startDate: '6-Aug', startTime: '8:00', endTime: '12:00', eng: 0, turbL: 0, turbS: 0, gearL: 0, gearS: 0, oilL: 1, oilS: 3, rowColor: '#ffffff', cellColors: {} },
+            { id: 45, name: 'Oil cooler - Clean', team: 'oil', duration: '23 hrs', startDate: '6-Aug', startTime: '13:00', endTime: '12:00', eng: 0, turbL: 0, turbS: 0, gearL: 0, gearS: 0, oilL: 1, oilS: 3, rowColor: '#ffffff', cellColors: {} },
+        ];
+
+        let selectedTaskId = null;
+        let selectedCell = null;
+
+        // Render Task Groups
+        function renderTaskGroups() {
+            const container = document.getElementById('taskGroups');
+            const groups = {
+                turbine: tasks.filter(t => t.team === 'turbine'),
+                gear: tasks.filter(t => t.team === 'gear'),
+                oil: tasks.filter(t => t.team === 'oil')
+            };
+
+            const groupTitles = {
+                turbine: '🔧 Turbine Section',
+                gear: '⛓️ Gear Section',
+                oil: '🛢️ Oil Section'
+            };
+
+            let html = '';
+            Object.keys(groups).forEach(groupKey => {
+                const groupTasks = groups[groupKey];
+                html += `
+                    <div class="task-group">
+                        <div class="group-title">
+                            ${groupTitles[groupKey]}
+                            <span style="font-size: 0.9em; color: #999;">${groupTasks.length} tasks</span>
+                        </div>
+                        ${groupTasks.map(task => `
+                            <div class="task-item ${selectedTaskId === task.id ? 'active' : ''}" onclick="selectTask(${task.id})">
+                                <div class="task-header">
+                                    <span class="task-id">ID: ${task.id}</span>
+                                    <span>${task.name.substring(0, 30)}</span>
+                                </div>
+                                <div style="font-size: 0.85em; color: #666;">
+                                    <span class="duration-badge" style="background: #E3F2FD; color: #1565C0;">${task.duration}</span>
+                                    <span class="team-badge team-${task.team}">${task.team.toUpperCase()}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Select Task
+        function selectTask(taskId) {
+            selectedTaskId = taskId;
+            renderTaskGroups();
+            showEditForm(taskId);
+        }
+
+        // Show Edit Form
+        function showEditForm(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const form = `
+                <div class="edit-form show">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">Task #${task.id}: ${task.name}</h3>
+                    
+                    <div class="form-group">
+                        <label>Task Name</label>
+                        <input type="text" id="editName" value="${task.name}">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <input type="text" id="editDuration" value="${task.duration}">
+                        </div>
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="text" id="editDate" value="${task.startDate}">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Time</label>
+                            <input type="text" id="editStartTime" value="${task.startTime}">
+                        </div>
+                        <div class="form-group">
+                            <label>End Time</label>
+                            <input type="text" id="editEndTime" value="${task.endTime}">
+                        </div>
+                    </div>
+
+                    <label style="font-weight: 600; color: #333; margin-bottom: 10px; display: block;">👥 Resources Required</label>
+                    <div class="resource-row">
+                        <div class="resource-input">
+                            <label>Eng</label>
+                            <input type="number" id="editEng" value="${task.eng}" min="0">
+                        </div>
+                        <div class="resource-input">
+                            <label>Turb L</label>
+                            <input type="number" id="editTurbL" value="${task.turbL}" min="0">
+                        </div>
+                        <div class="resource-input">
+                            <label>Turb S</label>
+                            <input type="number" id="editTurbS" value="${task.turbS}" min="0">
+                        </div>
+                        <div class="resource-input">
+                            <label>Gear L</label>
+                            <input type="number" id="editGearL" value="${task.gearL}" min="0">
+                        </div>
+                    </div>
+
+                    <div class="resource-row">
+                        <div class="resource-input">
+                            <label>Gear S</label>
+                            <input type="number" id="editGearS" value="${task.gearS}" min="0">
+                        </div>
+                        <div class="resource-input">
+                            <label>Oil L</label>
+                            <input type="number" id="editOilL" value="${task.oilL}" min="0">
+                        </div>
+                        <div class="resource-input">
+                            <label>Oil S</label>
+                            <input type="number" id="editOilS" value="${task.oilS}" min="0">
+                        </div>
+                        <div class="resource-input">
+                            <label>Team</label>
+                            <select id="editTeam">
+                                <option value="turbine" ${task.team === 'turbine' ? 'selected' : ''}>Turbine</option>
+                                <option value="gear" ${task.team === 'gear' ? 'selected' : ''}>Gear</option>
+                                <option value="oil" ${task.team === 'oil' ? 'selected' : ''}>Oil</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label style="font-weight: 600; color: #333; margin-bottom: 10px; display: block;">🎨 Row Color</label>
+                    <div class="color-picker-group">
+                        <div class="color-picker-row">
+                            <input type="color" id="rowColorPicker" value="${task.rowColor}" onchange="updateRowColor()">
+                            <span style="font-size: 0.9em;">${task.rowColor}</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-save" onclick="saveTask(${taskId})">💾 Save</button>
+                        <button class="btn-cancel" onclick="cancelEdit()">❌ Cancel</button>
+                        <button class="btn-delete" onclick="deleteTask(${taskId})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `;
+
+            const container = document.querySelector('.edit-panel');
+            const existingForm = container.querySelector('.edit-form');
+            if (existingForm) {
+                existingForm.remove();
+            }
+            container.insertAdjacentHTML('beforeend', form);
+        }
+
+        // Update Row Color
+        function updateRowColor() {
+            const task = tasks.find(t => t.id === selectedTaskId);
+            task.rowColor = document.getElementById('rowColorPicker').value;
+        }
+
+        // Save Task
+        function saveTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            task.name = document.getElementById('editName').value;
+            task.duration = document.getElementById('editDuration').value;
+            task.startDate = document.getElementById('editDate').value;
+            task.startTime = document.getElementById('editStartTime').value;
+            task.endTime = document.getElementById('editEndTime').value;
+            task.eng = parseInt(document.getElementById('editEng').value) || 0;
+            task.turbL = parseInt(document.getElementById('editTurbL').value) || 0;
+            task.turbS = parseInt(document.getElementById('editTurbS').value) || 0;
+            task.gearL = parseInt(document.getElementById('editGearL').value) || 0;
+            task.gearS = parseInt(document.getElementById('editGearS').value) || 0;
+            task.oilL = parseInt(document.getElementById('editOilL').value) || 0;
+            task.oilS = parseInt(document.getElementById('editOilS').value) || 0;
+            task.team = document.getElementById('editTeam').value;
+            task.rowColor = document.getElementById('rowColorPicker').value;
+
+            renderTaskGroups();
+            updateScheduleTable();
+            showMessage('✅ Task saved successfully!', 'success');
+            saveAllToStorage();
+        }
+
+        // Cancel Edit
+        function cancelEdit() {
+            selectedTaskId = null;
+            renderTaskGroups();
+        }
+
+        // Delete Task
+        function deleteTask(taskId) {
+            if (confirm('Delete this task?')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                selectedTaskId = null;
+                renderTaskGroups();
+                updateScheduleTable();
+                showMessage('✅ Task deleted!', 'success');
+                saveAllToStorage();
+            }
+        }
+
+        // Add New Task
+        function addNewTask() {
+            const newId = Math.max(...tasks.map(t => t.id)) + 1;
+            tasks.push({
+                id: newId,
+                name: 'New Task',
+                team: 'turbine',
+                duration: '4 hrs',
+                startDate: '5-Aug',
+                startTime: '8:00',
+                endTime: '12:00',
+                eng: 0,
+                turbL: 0,
+                turbS: 0,
+                gearL: 0,
+                gearS: 0,
+                oilL: 0,
+                oilS: 0,
+                rowColor: '#ffffff',
+                cellColors: {}
+            });
+            renderTaskGroups();
+            updateScheduleTable();
+            showMessage('✅ New task added! Click to edit.', 'success');
+        }
+
+        // Update Schedule Table
+        function updateScheduleTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            // Sort by date
+            const sortedTasks = [...tasks].sort((a, b) => {
+                const dateA = new Date('2025-08-' + a.startDate.split('-')[0]);
+                const dateB = new Date('2025-08-' + b.startDate.split('-')[0]);
+                return dateA - dateB;
+            });
+
+            sortedTasks.forEach(task => {
+                const total = task.eng + task.turbL + task.turbS + task.gearL + task.gearS + task.oilL + task.oilS;
+                const isHighLoad = total > 14;
+                const tr = document.createElement('tr');
+                tr.style.backgroundColor = task.rowColor;
+                if (isHighLoad) tr.classList.add('high-load');
+
+                const cells = [
+                    { value: task.id, key: 'id' },
+                    { value: task.name, key: 'name', class: 'task-name' },
+                    { value: `<span class="team-badge team-${task.team}">${task.team.toUpperCase()}</span>`, key: 'team' },
+                    { value: task.duration, key: 'duration', class: 'duration-badge', style: 'background: #E3F2FD; color: #1565C0;' },
+                    { value: `<strong>${task.startDate}</strong>`, key: 'date' },
+                    { value: `<span class="time-badge" style="background: #FFF3E0; color: #E65100;">${task.startTime || '-'} ~ ${task.endTime || '-'}</span>`, key: 'time' },
+                    { value: task.eng, key: 'eng', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: task.turbL, key: 'turbL', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: task.turbS, key: 'turbS', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: task.gearL, key: 'gearL', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: task.gearS, key: 'gearS', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: task.oilL, key: 'oilL', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: task.oilS, key: 'oilS', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' },
+                    { value: total, key: 'total', class: 'resource', style: 'background: #E8F5E9; color: #2E7D32; font-weight: 700;' }
+                ];
+
+                cells.forEach(cell => {
+                    const td = document.createElement('td');
+                    td.innerHTML = cell.value;
+                    if (cell.class) td.className = cell.class;
+                    if (cell.style) td.setAttribute('style', cell.style);
+                    td.onclick = () => openColorPicker(task.id, cell.key);
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            // Add totals row
+            const totalsRow = document.createElement('tr');
+            totalsRow.classList.add('total-row');
+            totalsRow.style.backgroundColor = '#FFE082';
+            let totalEng = 0, totalTurbL = 0, totalTurbS = 0, totalGearL = 0, totalGearS = 0, totalOilL = 0, totalOilS = 0;
+
+            tasks.forEach(t => {
+                totalEng += t.eng;
+                totalTurbL += t.turbL;
+                totalTurbS += t.turbS;
+                totalGearL += t.gearL;
+                totalGearS += t.gearS;
+                totalOilL += t.oilL;
+                totalOilS += t.oilS;
+            });
+
+            const grandTotal = totalEng + totalTurbL + totalTurbS + totalGearL + totalGearS + totalOilL + totalOilS;
+
+            totalsRow.innerHTML = `
+                <td colspan="6" style="text-align: right;"><strong>TOTAL:</strong></td>
+                <td>${totalEng}</td>
+                <td>${totalTurbL}</td>
+                <td>${totalTurbS}</td>
+                <td>${totalGearL}</td>
+                <td>${totalGearS}</td>
+                <td>${totalOilL}</td>
+                <td>${totalOilS}</td>
+                <td>${grandTotal}</td>
+            `;
+            tbody.appendChild(totalsRow);
+        }
+
+        // Color Picker
+        let currentColorTaskId = null;
+        let currentColorCellKey = null;
+
+        function openColorPicker(taskId, cellKey) {
+            currentColorTaskId = taskId;
+            currentColorCellKey = cellKey;
+            document.getElementById('colorModal').classList.add('active');
+            
+            const task = tasks.find(t => t.id === taskId);
+            const currentColor = task.cellColors[cellKey] || '#ffffff';
+            document.getElementById('colorPicker').value = currentColor;
+            updateColorSample();
+        }
+
+        function updateColorSample() {
+            const color = document.getElementById('colorPicker').value;
+            document.getElementById('colorSample').style.backgroundColor = color;
+            document.getElementById('hexInput').value = color;
+        }
+
+        function applyColor() {
+            const task = tasks.find(t => t.id === currentColorTaskId);
+            const color = document.getElementById('colorPicker').value;
+            task.cellColors[currentColorCellKey] = color;
+            closeColorModal();
+            updateScheduleTable();
+            showMessage('✅ Color applied!', 'success');
+            saveAllToStorage();
+        }
+
+        function closeColorModal() {
+            document.getElementById('colorModal').classList.remove('active');
+        }
+
+        // Message
+        function showMessage(text, type) {
+            const box = document.getElementById('messageBox');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.textContent = text;
+            box.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        // Storage
+        function saveAllToStorage() {
+            localStorage.setItem('maintenanceTasks', JSON.stringify(tasks));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('maintenanceTasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+            }
+        }
+
+        // Export
+        function exportToCSV() {
+            let csv = 'Task ID,Task Name,Team,Duration,Start Date,Start Time,End Time,Eng,Turb L,Turb S,Gear L,Gear S,Oil L,Oil S,Total\n';
+            
+            tasks.forEach(task => {
+                const total = task.eng + task.turbL + task.turbS + task.gearL + task.gearS + task.oilL + task.oilS;
+                csv += `${task.id},"${task.name}",${task.team},${task.duration},${task.startDate},${task.startTime},${task.endTime},${task.eng},${task.turbL},${task.turbS},${task.gearL},${task.gearS},${task.oilL},${task.oilS},${total}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'maintenance_schedule.csv';
+            link.click();
+            showMessage('✅ CSV exported!', 'success');
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderTaskGroups();
+            updateScheduleTable();
+        });
+
+        // Close modal on background click
+        document.getElementById('colorModal').addEventListener('click', function(e) {
+            if (e.target === this) closeColorModal();
+        });
+    </script>
+</body>
+</html>
